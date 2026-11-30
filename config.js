@@ -1,2 +1,2 @@
-const SB_URL = 'https://weternmvfqftroupbgmu.supabase.co/';
+const SB_URL = 'https://weternmvfqftroupbgmu.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndldGVybm12ZnFmdHJvdXBiZ211Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwMTI3NzQsImV4cCI6MjExMTU4ODc3NH0.6eVq0bGulHrNuE__FwceFeLRYaor6DjidMKYpEYouV8'
