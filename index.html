@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>KSS 고3 영단어</title>
-<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#f0564a"><link rel="icon" type="image/png" href="icons/favicon-32.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="KSS 고3단어"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>KSS Basic 영단어</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#145c42"><link rel="icon" type="image/png" href="icons/favicon-32.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="KSS Basic"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <style>
 :root{--bg:#eef3f9;--ink:#0f1b33;--blue:#1558d6;--red:#d9263a;--ok:#1f9d55;--line:#c9d6ea}
@@ -123,9 +123,9 @@ const sb=supabase.createClient(SB_URL,SB_KEY);
 const $=s=>document.querySelector(s),sh=a=>[...a].sort(()=>Math.random()-.5),pad=n=>String(n).padStart(4,'0');
 const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const fn=w=>w.word.replace(/[\\/:*?"<>|]/g,'').replace(/\s+/g,' ').trim();
-const img=w=>`img/${pad(w.no)}.jpg`,aud=(w,k)=>encodeURI(`audio/${pad(w.no)} ${fn(w)}_${k}.mp3`);
+const img=w=>encodeURI(`img/${pad(w.no)} ${fn(w)}.jpg`),aud=(w,k)=>encodeURI(`audio/${pad(w.no)} ${fn(w)}_${k}.mp3`);
 // 파일 이름 규칙 (기존 단어장과 동일)
-//   그림: img/0001.jpg                     → {4자리}.jpg
+//   그림: img/0001 ancestry.jpg            → {4자리} {단어}.jpg
 //   음원: audio/0001 ancestry_word.mp3     → {4자리} {단어}_word.mp3
 //         audio/0001 ancestry_defex.mp3    → {4자리} {단어}_defex.mp3
 const hide="this.style.visibility='hidden'";
@@ -148,7 +148,7 @@ const red=(t,w)=>{const s=new Set(vr(w.word));return esc(t).replace(RX,m=>{const
 const blank=(t,w)=>esc(t).replace(new RegExp('\\b('+vr(w.word).sort((a,b)=>b.length-a.length).join('|')+')\\b','gi'),'<b class=bl>_____</b>');
 
 // ---------- 나만의 단어장 (모르는 단어 별표 저장) ----------
-const MYT='kss3_my_words';
+const MYT='kss_basic_my_words';
 const MYN=30; // 나만의 단어장 묶음 크기 = 이 단어장의 한 강(30단어)
 async function loadMy(){MY=new Set();try{const{data,error}=await sb.from(MYT).select('word_no').eq('user_id',ME.id);if(error)throw error;(data||[]).forEach(x=>MY.add(x.word_no))}catch(e){console.warn('my_words load',e)}}
 async function setMy(no,on){if(on){const{error}=await sb.from(MYT).upsert({user_id:ME.id,word_no:no},{onConflict:'user_id,word_no'});if(error)throw error;MY.add(no)}else{const{error}=await sb.from(MYT).delete().eq('user_id',ME.id).eq('word_no',no);if(error)throw error;MY.delete(no)}}
@@ -165,7 +165,7 @@ function toast(m){let el=document.getElementById('tst');if(!el){el=document.crea
 // 다른 곳을 누르면 1초를 기다리지 않고 토스트를 즉시 닫는다(누른 동작은 그대로 실행)
 
 // ---------- 로그인
-function login(msg=''){leaveLearn();go(`<div class=ctr><h1>KSS 고3 영단어</h1><input id=em placeholder="아이디" autocomplete=username autocapitalize=none><input id=pw type=password placeholder="비밀번호" autocomplete=current-password><button id=li class=b>로그인</button><div style="color:var(--red)">${msg}</div></div>`);
+function login(msg=''){leaveLearn();go(`<div class=ctr><h1>KSS Basic 영단어</h1><input id=em placeholder="아이디" autocomplete=username autocapitalize=none><input id=pw type=password placeholder="비밀번호" autocomplete=current-password><button id=li class=b>로그인</button><div style="color:var(--red)">${msg}</div></div>`);
 $('#li').onclick=async()=>{if(SB_URL.includes('YOUR-')||SB_KEY.includes('YOUR-'))return login('config.js에 Supabase 주소와 키를 아직 넣지 않았습니다.');const{error}=await sb.auth.signInWithPassword({email:$('#em').value.trim().toLowerCase()+'@student.local',password:$('#pw').value});error?login('로그인 실패: '+error.message):enter()}}
 async function fetchWords(){let all=[],from=0;for(;;){const{data,error}=await sb.from('words').select('no,word,meaning,definition,example').order('no').range(from,from+999);if(error)return{error};all=all.concat(data||[]);if(!data||data.length<1000)break;from+=1000}return{data:all}}
 async function enter(){const{data,error}=await fetchWords();
@@ -186,7 +186,7 @@ const cells=[...Array(n)].map((_,i)=>{const d=i+1,ws=dw(d),dn=DONE[d],o=OPEN==d;
 return`<section class="cell${dn?' dn':''}${d==nx?' nx':''}${o?' open':''}"><div class=ch><b>${d}강</b></div>
 <div class=cl><span class=cs>${dn?'✓'+(dn.best_score!=null?' '+dn.best_score+'/10':''):d==nx?'다음':''}</span><button class=go data-s=${d}>학습시작</button></div>
 <button class=sm data-x=${d}><span class=sw>${ws.slice(0,3).map(w=>w.word).join(' · ')}</span><i>${o?'▲':'⋯'}</i></button>${o?`<p class=hint>단어를 누르면 뜻이 보여요 · ▶를 누르면 그 단어부터 학습해요</p><div class=wl>${ws.map(w=>`<div class=wc><button class=wf data-f=${w.no}><span class=in><span class=fr>${esc(w.word)}</span><span class=bk><em>${esc(w.meaning)}</em></span></span></button><button class="ws${MY.has(w.no)?' on':''}" data-star=${w.no} aria-label="나만의 단어장" aria-pressed="${MY.has(w.no)}">${MY.has(w.no)?'★':'☆'}</button><button class="wp b" data-p=${w.no} aria-label="여기서 학습 시작">▶</button></div>`).join('')}</div>`:''}</section>`}).join('');
-go(`<div class=hm><header><h1>KSS 고3 영단어</h1><span><button id=mw class=mwb aria-label="나만의 단어장"><span>나만의</span><span>단어장</span><i id=mwc class="mwc${MY.size?'':' hid'}">${MY.size||''}</i></button>${ME.is_admin?'<button id=ab class=b2>관리자</button> ':''}<button id=lo class="b2 lo">로그아웃</button></span></header>
+go(`<div class=hm><header><h1>KSS Basic 영단어</h1><span><button id=mw class=mwb aria-label="나만의 단어장"><span>나만의</span><span>단어장</span><i id=mwc class="mwc${MY.size?'':' hid'}">${MY.size||''}</i></button>${ME.is_admin?'<button id=ab class=b2>관리자</button> ':''}<button id=lo class="b2 lo">로그아웃</button></span></header>
 ${nx?`<div class=nb><span>지금 할 차례</span><b>${nx}강</b><button class=b data-s=${nx}>학습시작</button><small><span class=pg><i style="width:${dc/n*100}%"></i></span>완료 ${dc} / ${n}강</small></div>`:`<div class=nb><b>모든 강 완료! 🎉</b><small><span class=pg><i style="width:100%"></i></span>완료 ${dc} / ${n}강</small></div>`}
 <div class=gs><div class=gr>${cells}</div></div></div>`);
 $('#lo').onclick=async()=>{await sb.auth.signOut();login()};if(ME.is_admin)$('#ab').onclick=admin;$('#mw').onclick=myHome;
